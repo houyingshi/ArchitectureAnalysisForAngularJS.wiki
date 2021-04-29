@@ -8,7 +8,7 @@ Angular的双向绑定给我们开发提供了很大的遍历，将父scope的�
 
 那么有没有更好的方式来解决这个问题呢，从代码的重构实践来说，最好将数据的变更封装在一个方法中，方便对数据字段的访问控制，那么js是否提供有相关的机制来实现字段的自定义settor和getter呢？ 
 
-三、js实现自定义setters的机制
+三、js的属性描述符
 
 从ES5开始，所有的属性都具备了属性描述符。我们可以通过getOwnPropertyDescriptor获取属性的描述符信息，这个普通的对象属性对应的属性描述符可不仅仅只是一个字符串。它还包含另外三个特性：writable（可写）、enumerable（可枚举）和configurable（可配置）。
 ```
@@ -104,4 +104,35 @@ console.log(myObj.name)
 // 0
 // mango0
 // mango3
+```
+
+四、解决方案
+
+通过了解js提供的属性描述符机制，我们可以通过defineProperty来给需要同步的字段添加getter和setter访问控制器，实现方式如下
+
+```
+    function addPropertyControl(obj, property, syncObj, syncProperty) {
+        syncProperty = syncProperty ? syncProperty : property;
+        var dProperty = '_' + property;
+        obj[dProperty] = obj[property];
+        Object.defineProperty(obj, property, {
+            get: function () {
+                return obj[dProperty];
+            },
+            set: function (value) {
+                syncObj[syncProperty] = value;
+                obj[dProperty] = value;
+            }
+        });
+    }
+
+
+    function autoSyncDataModel() {
+        var sObj = $scope.dataModel;
+        var syncObj = $scope.option;
+        addPropertyControl(sObj, 'name', syncObj);
+        addPropertyControl(sObj, 'parents', syncObj);
+        addPropertyControl(sObj, 'age', syncObj);
+        addPropertyControl(sObj, 'isMan', syncObj);
+    }
 ```
