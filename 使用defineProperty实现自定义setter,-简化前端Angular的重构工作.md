@@ -136,3 +136,5 @@ console.log(myObj.name)
         addPropertyControl(sObj, 'isMan', syncObj);
     }
 ```
+
+[原文地址](https://github.com/houyingshi/ArchitectureAnalysisForAngularJS/wiki/%E4%BD%BF%E7%94%A8defineProperty%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%AE%9A%E4%B9%89setter,-%E7%AE%80%E5%8C%96%E5%89%8D%E7%AB%AFAngular%E7%9A%84%E9%87%8D%E6%9E%84%E5%B7%A5%E4%BD%9C)
