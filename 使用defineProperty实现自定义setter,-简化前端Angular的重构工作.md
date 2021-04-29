@@ -10,6 +10,98 @@ Angular的双向绑定给我们开发提供了很大的遍历，将父scope的�
 
 三、js实现自定义setters的机制
 
-从ES5开始，所有的属性都具备了属性描述符。
-Object.defineProperty() 方法会直接在一个对象上定义一个新属性，或者修改一个对象的现有属性，并返回此对象。
+从ES5开始，所有的属性都具备了属性描述符。我们可以通过getOwnPropertyDescriptor获取属性的描述符信息，这个普通的对象属性对应的属性描述符可不仅仅只是一个字符串。它还包含另外三个特性：writable（可写）、enumerable（可枚举）和configurable（可配置）。
+```
+  var myObj ={
+      name:'mango'
+  };
 
+  descriptor = Object.getOwnPropertyDescriptor(myObj,'name');
+  console.log(descriptor);
+
+  // {
+  //     "value": "mango",
+  //     "writable": true,
+  //     "enumerable": true,
+  //     "configurable": true
+  // }
+```
+在创建普通属性时属性描述符会使用默认值，我们也可以使用Object.defineProperty(..)来添加一个新属性或者修改一个已有属性（如果它是configurable）并对特性进行设置。我们使用defineProperty(..)给myOb添加了一个普通的属性并显式指定了一些特性。然而，一般来说我们不会使用这种方式，除非想修改属性描述符。
+
+```
+var myObj = {};
+Object.defineProperty(myObj, 'name', {
+    value: 'apple',
+    writable: true,
+    configurable: true,
+    enumerable: true
+});
+
+//apple
+```
+
+**writable决定是否可以修改属性的值。**
+```
+var myObj = {};
+Object.defineProperty(myObj, 'name', {
+    value: 'apple',
+    writable: false,
+    configurable: true,
+    enumerable: true
+});
+
+myObj.name='pear'
+console.log(myObj.name)
+
+//apple
+```
+可以看到，我们对于属性值的修改静默失败（silently failed）了。如果在严格模式下，这种方法会出错,TypeError错误表示我们无法修改一个不可写的属性。
+```
+'use strict'
+
+var myObj = {};
+Object.defineProperty(myObj, 'name', {
+    value: 'apple',
+    writable: false,
+    configurable: true,
+    enumerable: true
+});
+
+myObj.name='pear'
+console.log(myObj.name)
+
+// Uncaught TypeError: Cannot assign to read only property 'name' of object '#<Object>'
+```
+**通过configurable可以控制是否可以修改属性描述符，同时会限制不能删除属性；**
+
+**enumerable控制这个属性是否会出现在对象的属性枚举中，比如说for..in循环。如果把enumerable设置成false，这个属性就不会出现在枚举中，虽然仍然可以正常访问它。相对地，设置成true就会让它出现在枚举中。**
+
+在ES5中可以使用getter和setter部分改写默认操作，但是只能应用在单个属性上，无法应用在整个对象上。getter是一个隐藏函数，会在获取属性值时调用。setter也是一个隐藏函数，会在设置属性值时调用。当你给一个属性定义getter、setter或者两者都有时，这个属性会被定义为“访问描述符”（和“数据描述符”相对）。对于访问描述符来说，JavaScript会忽略它们的value和writable特性，取而代之的是关心set和get（还有configurable和enumerable）特性。
+
+```
+var myObj = {
+    _no:0,
+    get no(){
+        return this._no;
+    },
+    set no(val){
+        this._no = val;
+    }
+}
+
+Object.defineProperty(myObj, 'name', {
+    get:function(){
+        return 'mango' + this.no;
+    }
+});
+
+console.log(myObj.no);
+console.log(myObj.name)
+
+myObj.no = 3
+console.log(myObj.name)
+
+// 0
+// mango0
+// mango3
+```
