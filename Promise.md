@@ -33,3 +33,29 @@ promise作为中间者
 
 </script>
 ```
+
+可以使用鸭子类型来检测返回的实例是否是Promise，但是这并不是完美的方案，他会将所有具有then的对象认为是Promise。
+
+```
+    var t = {then:function(){}};
+
+    var obj = Object.create(t);
+    if('then' in obj){
+        console.log("then exists in obj");
+    }
+
+    Object.prototype.then = function(){};
+
+    var strObj = {};
+    var arrObj = [];
+    if('then' in strObj){
+        console.log("then exists in strObj");
+    }
+    if('then' in arrObj){
+        console.log("then exists in arrObj");
+    }
+
+    // then exists in obj
+    // then exists in strObj
+    // then exists in arrObj
+```
