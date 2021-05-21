@@ -128,3 +128,5 @@ Promise.race([longTimeTask(), cancelPromise(2000)]).then(function(data){
 
 // long time task is cancled.
 ```
+
+Promise表征的是异步数据从无到有的一个过程，它需要保证只能有一次决议，从这里可以看到表决使用的resolve必然持有或者可以访问对应的Promise的状态，以便其可以知道Promise的表决状态；
