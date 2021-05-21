@@ -59,3 +59,45 @@ promise作为中间者
     // then exists in strObj
     // then exists in arrObj
 ```
+虽然Promise本身并不是异步的，但是其可以保证执行的异步特征，对于线性执行的使用立即值进行表决的情况，虽然其在初始化Promise的时候直接执行，但是其可以保证then的回调函数执行的异步性。
+
+Promise只能保证本身根据then回调函数注册的顺序执行，对于多个Promise，由于每个Promise表决时刻的不确定性，所以我们无法强求它们之间的任何的执行顺序。
+```
+    function multiPromise(){       
+
+        let p1 = new Promise(function(resolve){
+            console.log('enter p1 promise');
+            resolve(new Promise(function(resolve){
+                console.log('enter p1 inner promise');
+                resolve(1);
+            }));
+        });
+
+        p1.then(function(){
+            console.log('p1 finish');
+        })
+
+        let p2 = new Promise(function(resolve){
+            console.log('enter p2 promise');
+            // resolve(new Promise(function(resolve){
+            //     console.log('enter p2 inner promise');
+            //     resolve(2)
+            // }));
+            resolve(2);  
+            
+        });
+
+        
+
+        p2.then(function(){
+            console.log('p2 finish');
+        });
+    }
+
+    multiPromise();
+    // enter p1 promise
+    // enter p1 inner promise
+    // enter p2 promise
+    // p2 finish
+    // p1 finish
+```
