@@ -101,3 +101,30 @@ Promise只能保证本身根据then回调函数注册的顺序执行，对于多
     // p2 finish
     // p1 finish
 ```
+Promise是对未来数据的承诺，则其表决的时间是位置的，Promise除了要保证正常情况下对then回调的执行，而且也会保证各种异常情况下对then回调的执行。
+
+```
+function cancelPromise(delay){
+    return new Promise(function(resolve, reject){
+        setTimeout(() => {
+            reject('promise is timeout.');
+        }, delay);
+    });
+}  
+
+function longTimeTask(){
+    return new Promise(function(resolve){
+        setTimeout(() => {           
+            resolve(1);
+        }, 4000);
+    });
+}
+
+Promise.race([longTimeTask(), cancelPromise(2000)]).then(function(data){
+    console.log('long time task finished.');
+},function(err){
+    console.log('long time task is cancled.');
+});
+
+// long time task is cancled.
+```
