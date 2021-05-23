@@ -130,3 +130,41 @@ Promise.race([longTimeTask(), cancelPromise(2000)]).then(function(data){
 ```
 
 Promise表征的是异步数据从无到有的一个过程，它需要保证只能有一次决议，从这里可以看到表决使用的resolve必然持有或者可以访问对应的Promise的状态，以便其可以知道Promise的表决状态；
+
+```
+function promiseStatus() {
+    let p1 = Promise.resolve(1);
+    console.log(p1);
+    p2 = p1.then(function (data) {
+        console.log(data);
+        return data * 2;
+    });
+    console.log(p2);
+
+    let p3 = p2.then(function (data) {
+        console.log(data);
+        console.log(p2);
+    });
+}
+
+promiseStatus();
+
+// Promise {<fulfilled>: 1}
+// 	__proto__: Promise
+// 	[[PromiseState]]: "fulfilled"
+// 	[[PromiseResult]]: 1
+	
+// Promise {<pending>}
+// 	__proto__: Promise
+// 	[[PromiseState]]: "pending"
+// 	[[PromiseResult]]: undefined
+	
+// 1
+// 2
+
+// Promise {<fulfilled>: 2}
+// 	__proto__: Promise
+// 	[[PromiseState]]: "fulfilled"
+// 	[[PromiseResult]]: 2
+```
+
