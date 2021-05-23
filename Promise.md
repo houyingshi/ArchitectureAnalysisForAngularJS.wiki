@@ -167,4 +167,30 @@ promiseStatus();
 // 	[[PromiseState]]: "fulfilled"
 // 	[[PromiseResult]]: 2
 ```
+Promise会捕获在决议过程中或者then处理过程中发生的任何异常，并作为拒绝来处理。
 
+```function exceprionPromise(){
+    let p = new Promise(function(resolve){
+        exceptionFuncInPromise();
+        resolve(1);
+    });
+
+    var p1 = p.then(function(data){
+            console.log('promise execute sucessful');
+        },function(err){
+            console.log('promise execute error, exception is ' + err);
+            exceptionFuncInThen();
+    });
+
+    p1.then(function(data){
+        console.log('then execute sucessful');
+    }, function(err){
+        console.log('then execute error, exception is ' + err);
+    });
+}
+
+// exceprionPromise();
+
+// promise execute error, exception is ReferenceError: exceptionFuncInPromise is not defined
+// promise.html:185 then execute error, exception is ReferenceError: exceptionFuncInThen is not defined
+```
